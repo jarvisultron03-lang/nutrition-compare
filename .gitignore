@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+wheels/
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Jupyter
+.ipynb_checkpoints/
+notebooks/
+
+# Testing and tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Large datasets and raw images
+/annotated_nutritional_labels_s*/
+/raw_images/
+
+# YOLO training artifacts
+/runs/
+/weights/
+/yolo26n-obb.pt
+
+# Generated training data
+/data/
+
+# Temporary files
+*.tmp
+*.log
+
+# OCR experimental images
+/ocr_output/*.jpg
+/ocr_output/*.jpeg
+/ocr_output/*.png
+# Generated pipeline artifacts
+/ocr_output/
+
+# Development and training scripts
+/scripts/
