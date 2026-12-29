@@ -452,6 +452,9 @@ See [`mobile/README.md`](mobile/README.md) for Flutter setup, Android scaffold g
 - Per-100ml target nutrients are reported but are not compared with per-100g Open Food Facts values because density conversion is unavailable.
 - Artifact cleanup, authentication, rate limiting, and production deployment hardening are not implemented.
 
+
 ## License
 
-License information has not yet been specified.
+This project is licensed under the [MIT License](LICENSE).
+
+Copyright (c) 2026 jarvisultron03-lang.
