@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from nutrition-label-scanner!")
+"""Food intelligence application for nutrition tracking and global food product comparisons."""

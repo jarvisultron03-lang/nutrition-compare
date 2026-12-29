@@ -4,7 +4,10 @@ from pathlib import Path
 from typing import Literal
 
 from nutrition_label_scanner.detection.engine import Detection
-from nutrition_label_scanner.extraction.base import ExtractionResponse
+from nutrition_label_scanner.extraction.base import (
+    ExtractionRequest,
+    ExtractionResponse,
+)
 from nutrition_label_scanner.ocr.formatter import build_ocr_input
 
 PipelineStatus = Literal[
@@ -99,7 +102,9 @@ class NutritionLabelPipeline:
         crop_path = self.output_dir / f"{image_id}_nutrition_crop.jpg"
         ocr_input_path = self.output_dir / f"{image_id}_ocr_input_v1.json"
 
-        for artifact_path in (crop_path, ocr_input_path):
+        extraction_path = self.output_dir / f"{image_id}_extraction_v1.json"
+
+        for artifact_path in (crop_path, ocr_input_path, extraction_path):
             if artifact_path.exists():
                 raise ArtifactExistsError(f"Artifact already exists: {artifact_path}")
 
@@ -142,10 +147,38 @@ class NutritionLabelPipeline:
                 f"Artifact already exists: {ocr_input_path}"
             ) from exc
 
+        if self.extractor is None:
+            return PipelineResult(
+                status="ocr_completed",
+                image_id=image_id,
+                detections=detections,
+                crop_path=crop_path,
+                ocr_input_path=ocr_input_path,
+            )
+
+        extraction_response = self.extractor.extract(
+            ExtractionRequest(ocr_input=ocr_input)
+        )
+        try:
+            with extraction_path.open("x", encoding="utf-8") as file:
+                json.dump(
+                    extraction_response.result,
+                    file,
+                    ensure_ascii=False,
+                    indent=2,
+                    allow_nan=False,
+                )
+        except FileExistsError as exc:
+            raise ArtifactExistsError(
+                f"Artifact already exists: {extraction_path}"
+            ) from exc
+
         return PipelineResult(
-            status="ocr_completed",
+            status="completed",
             image_id=image_id,
             detections=detections,
             crop_path=crop_path,
             ocr_input_path=ocr_input_path,
+            extraction_path=extraction_path,
+            extraction_response=extraction_response,
         )

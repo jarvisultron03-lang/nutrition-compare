@@ -107,12 +107,13 @@ def mock_image_operations(monkeypatch, sample_crop):
 
 
 def make_pipeline(dependencies, output_dir):
-    detector, ocr_engine, extractor = dependencies
+    detector, ocr_engine, _extractor = dependencies
 
+    # These tests cover the OCR-only mode. Extraction has a dedicated test.
     return NutritionLabelPipeline(
         detector,
         ocr_engine,
-        extractor,
+        None,
         output_dir=output_dir,
     )
 
@@ -205,6 +206,7 @@ def test_processes_single_detection_and_saves_ocr_input(
     [
         "IMG_TEST_nutrition_crop.jpg",
         "IMG_TEST_ocr_input_v1.json",
+        "IMG_TEST_extraction_v1.json",
     ],
 )
 def test_rejects_existing_artifact_without_overwriting(
@@ -310,3 +312,27 @@ def test_ocr_failure_does_not_report_success(
     assert not (output_dir / "IMG_TEST_ocr_input_v1.json").exists()
 
     extractor.assert_not_called()
+
+
+def test_runs_structured_extraction_when_extractor_is_configured(
+    input_image, pipeline_dependencies, mock_image_operations, tmp_path
+):
+    from nutrition_label_scanner.extraction.base import ExtractionResponse
+
+    detector, ocr_engine, _ = pipeline_dependencies
+    extraction_result = {"schema_version": "1.0.0", "nutrients": []}
+    extractor = Mock()
+    extractor.extract.return_value = ExtractionResponse(
+        result=extraction_result, provider="openai", model="test-model"
+    )
+    pipeline = NutritionLabelPipeline(
+        detector, ocr_engine, extractor, output_dir=tmp_path / "output"
+    )
+
+    result = pipeline.process(input_image)
+
+    assert result.status == "completed"
+    assert result.extraction_response.result == extraction_result
+    assert result.extraction_path.is_file()
+    assert json.loads(result.extraction_path.read_text()) == extraction_result
+    extractor.extract.assert_called_once()

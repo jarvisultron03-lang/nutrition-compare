@@ -88,10 +88,22 @@ def test_perspective_crop_returns_expected_dimensions():
     assert crop.dtype == np.uint8
 
 
-def test_perspective_crop_rejects_points_outside_image():
+def test_perspective_crop_clips_small_boundary_overshoot():
     image = np.zeros((100, 100, 3), dtype=np.uint8)
     quadrilateral = np.array(
         [[-1, 10], [80, 10], [80, 80], [-1, 80]],
+        dtype=np.float32,
+    )
+
+    crop = perspective_crop(image, quadrilateral)
+
+    assert crop.shape == (70, 80, 3)
+
+
+def test_perspective_crop_rejects_large_boundary_overshoot():
+    image = np.zeros((100, 100, 3), dtype=np.uint8)
+    quadrilateral = np.array(
+        [[-10, 10], [80, 10], [80, 80], [-10, 80]],
         dtype=np.float32,
     )
 

@@ -147,11 +147,14 @@ def test_prompt_maps_crop_dimensions_to_image_dimensions():
     assert "copy the input coordinate_system value exactly" in prompt
 
 
-def test_prompt_associates_daily_values_with_correct_basis():
+def test_prompt_deprioritizes_daily_value_extraction():
     prompt = " ".join(get_system_prompt().lower().split())
 
-    assert "associate a daily-value percentage only with the nutrient record" in prompt
-    assert "do not duplicate a percentage across different basis records" in prompt
+    assert "daily-value percentages are optional information" in prompt
+    assert "do not spend effort identifying, calculating, or associating" in prompt
+    assert "set daily_value to null for every nutrient record" in prompt
+    assert "always set daily_value to null" in prompt
+    assert "prioritize accurate extraction of nutrient names" in prompt
 
 
 def test_prompt_specifies_missing_information_defaults():

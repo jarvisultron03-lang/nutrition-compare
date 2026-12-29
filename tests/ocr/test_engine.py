@@ -33,6 +33,28 @@ def test_initializes_paddleocr_with_production_settings(mock_paddleocr):
     assert ocr_engine.recognition_model == "PP-OCRv6_medium_rec"
 
 
+def test_initializes_paddleocr_with_custom_settings(mock_paddleocr):
+    mock_class, _ = mock_paddleocr
+
+    ocr_engine = PaddleOCREngine(
+        use_doc_orientation_classify=False,
+        use_doc_unwarping=True,
+        use_textline_orientation=False,
+    )
+
+    mock_class.assert_called_once_with(
+        use_doc_orientation_classify=False,
+        use_doc_unwarping=True,
+        use_textline_orientation=False,
+    )
+
+    assert ocr_engine.model_settings == {
+        "use_doc_orientation_classify": False,
+        "use_doc_unwarping": True,
+        "use_textline_orientation": False,
+    }
+
+
 def test_predict_returns_result_and_orientation_angle(mock_paddleocr, tmp_path):
     _, mock_instance = mock_paddleocr
 

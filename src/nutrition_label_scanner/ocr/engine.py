@@ -17,22 +17,27 @@ class OCRInference:
 class PaddleOCREngine:
     """Reusable PaddleOCR engine for nutrition-label crops."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        *,
+        use_doc_orientation_classify: bool = True,
+        use_doc_unwarping: bool = False,
+        use_textline_orientation: bool = True,
+    ) -> None:
         self._engine = PaddleOCR(
-            use_doc_orientation_classify=True,
-            use_doc_unwarping=False,
-            use_textline_orientation=True,
+            use_doc_orientation_classify=use_doc_orientation_classify,
+            use_doc_unwarping=use_doc_unwarping,
+            use_textline_orientation=use_textline_orientation,
         )
-
         self.engine_version = version("paddleocr")
 
         self.detection_model = "PP-OCRv6_medium_det"
         self.recognition_model = "PP-OCRv6_medium_rec"
 
         self.model_settings = {
-            "use_doc_orientation_classify": True,
-            "use_doc_unwarping": False,
-            "use_textline_orientation": True,
+            "use_doc_orientation_classify": use_doc_orientation_classify,
+            "use_doc_unwarping": use_doc_unwarping,
+            "use_textline_orientation": use_textline_orientation,
         }
 
     def predict(self, image_path: str | Path) -> OCRInference:

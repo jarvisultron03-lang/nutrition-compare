@@ -62,13 +62,22 @@ def perspective_crop(
     image_height, image_width = image.shape[:2]
     points = order_quadrilateral_points(quadrilateral)
 
+    tolerance = max(1.0, min(image_width, image_height) * 0.01)
+
     if (
-        (points[:, 0] < 0).any()
-        or (points[:, 0] > image_width - 1).any()
-        or (points[:, 1] < 0).any()
-        or (points[:, 1] > image_height - 1).any()
+        (points[:, 0] < -tolerance).any()
+        or (points[:, 0] > image_width - 1 + tolerance).any()
+        or (points[:, 1] < -tolerance).any()
+        or (points[:, 1] > image_height - 1 + tolerance).any()
     ):
         raise ValueError("Quadrilateral points must lie inside the image.")
+
+    points = np.clip(
+        points,
+        [0, 0],
+        [image_width - 1, image_height - 1],
+    )
+    points = order_quadrilateral_points(points)
 
     top_left, top_right, bottom_right, bottom_left = points
 

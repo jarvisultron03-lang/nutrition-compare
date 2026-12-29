@@ -57,3 +57,23 @@ Thumbs.db
 
 # Development and training scripts
 /scripts/
+
+# Flutter generated files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.gradle/
+local.properties
+
+# Large local LLM experiment weights
+/models/*.gguf
+
+# Generated scan and comparison artifacts
+/artifacts/
+
+# Flutter IDE and machine-specific files
+mobile/.idea/
+mobile/*.iml
+mobile/android/*.iml
+mobile/android/local.properties
